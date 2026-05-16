@@ -1,0 +1,7 @@
+facecard.click {
+    reverse_proxy app:3000
+}
+
+haircard.facecard.click {
+    reverse_proxy haircard-app:3000
+}

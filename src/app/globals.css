@@ -1,0 +1,136 @@
+@import "tailwindcss";
+
+:root {
+  --hc-ink: #2d2a33;
+  --hc-paper: #faf6ec;
+  --hc-pink: #e8c4d8;
+  --hc-sky: #b8dce6;
+  --hc-lime: #d4deb8;
+  --hc-rose: #c9a0b0;
+  --hc-muted: #5a5164;
+  --hc-subtle: #7d7489;
+  --hc-accent: #c47a9e;
+  --hc-lavender: #d8cfe8;
+  --hc-peach: #f0d4c0;
+  --hc-mint: #c4e0d0;
+}
+
+@theme {
+  --color-hc-ink: #2d2a33;
+  --color-hc-paper: #faf6ec;
+  --color-hc-pink: #e8c4d8;
+  --color-hc-sky: #b8dce6;
+  --color-hc-lime: #d4deb8;
+  --color-hc-rose: #c9a0b0;
+  --color-hc-muted: #5a5164;
+  --color-hc-subtle: #7d7489;
+  --color-hc-accent: #c47a9e;
+  --color-hc-lavender: #d8cfe8;
+  --color-hc-peach: #f0d4c0;
+  --color-hc-mint: #c4e0d0;
+  --font-sans: "Bricolage Grotesque", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  background: var(--hc-paper);
+  color: var(--hc-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  margin: 0;
+}
+
+/* Confetti drift animation */
+@keyframes haircardConfettiDrift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    transform: translate3d(-28px, 34px, 0);
+  }
+}
+
+.confetti-drift {
+  animation: haircardConfettiDrift 26s linear infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confetti-drift {
+    animation: none;
+  }
+}
+
+/* Score ring animation */
+@keyframes scoreReveal {
+  from {
+    stroke-dashoffset: 283;
+    opacity: 0;
+  }
+
+  to {
+    stroke-dashoffset: var(--score-offset);
+    opacity: 1;
+  }
+}
+
+.score-ring-animate {
+  animation: scoreReveal 1.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+/* Fade in animation */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.5s ease-out forwards;
+}
+
+/* Smooth scroll */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Print styles for PDF */
+@media print {
+  body {
+    background: white;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--hc-rose);
+  border-radius: 3px;
+}

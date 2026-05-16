@@ -1,0 +1,1 @@
+HairCard project initialized

@@ -1,0 +1,148 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum OrderStatus {
+  CREATED
+  PAYMENT_PENDING
+  PAID
+  PROCESSING
+  COMPLETED
+  EMAIL_SENT
+  FAILED
+}
+
+model User {
+  id        String   @id @default(cuid())
+  fullName  String
+  email     String   @unique
+  createdAt DateTime @default(now())
+  orders    Order[]
+
+  @@map("users")
+}
+
+model Order {
+  id               String      @id @default(cuid())
+  userId           String
+  packageName      String
+  amount           Int
+  currency         String      @default("IDR")
+  status           OrderStatus @default(CREATED)
+  quizAnswers      Json?
+  xenditInvoiceId  String?
+  xenditExternalId String?     @unique
+  statusToken      String?     @unique
+  paidAt           DateTime?
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+
+  user    User     @relation(fields: [userId], references: [id])
+  upload  Upload?
+  report  Report?
+
+  @@map("orders")
+}
+
+model Upload {
+  id        String   @id @default(cuid())
+  orderId   String   @unique
+  imageUrl  String
+  mimeType  String
+  width     Int?
+  height    Int?
+  createdAt DateTime @default(now())
+
+  order Order @relation(fields: [orderId], references: [id])
+
+  @@map("uploads")
+}
+
+model Report {
+  id          String   @id @default(cuid())
+  orderId     String   @unique
+  reportJson  Json
+  htmlContent String?  @db.Text
+  pdfUrl      String?
+  accessToken String   @unique
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  order           Order            @relation(fields: [orderId], references: [id])
+  recommendations Recommendation[]
+
+  @@map("reports")
+}
+
+model Recommendation {
+  id          String @id @default(cuid())
+  reportId    String
+  category    String
+  productName String
+  reasonFit   String
+  priceText   String
+  purchaseUrl String
+  affiliateTag String?
+
+  report Report @relation(fields: [reportId], references: [id])
+
+  @@map("recommendations")
+}
+
+model WebhookLog {
+  id              String   @id @default(cuid())
+  provider        String
+  eventType       String
+  externalEventId String?
+  payloadHash     String
+  payloadJson     Json
+  processedAt     DateTime @default(now())
+  isDuplicate     Boolean  @default(false)
+
+  @@unique([provider, payloadHash])
+  @@map("webhook_logs")
+}
+
+// ═══════════════════════════════════════════════
+// HairCard — Hairstyle & AR Models
+// ═══════════════════════════════════════════════
+
+model Hairstyle {
+  id           String   @id @default(cuid())
+  name         String                  // "Bob Layer"
+  slug         String   @unique        // "bob-layer"
+  description  String
+  category     String                  // "short", "medium", "long"
+  gender       String                  // "male", "female", "unisex"
+  faceShapes   String[]                // ["oval", "round", "heart"]
+  textureTypes String[]                // ["straight", "wavy", "curly"]
+  overlayUrl   String                  // SVG/PNG overlay untuk AR
+  thumbnailUrl String
+  sortOrder    Int      @default(0)
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  arSessions ARSession[]
+
+  @@map("hairstyles")
+}
+
+model ARSession {
+  id           String   @id @default(cuid())
+  userId       String?
+  hairstyleId  String
+  selfieUrl    String
+  resultUrl    String?                 // Hasil overlay
+  faceShape    String?                 // Detected face shape
+  metadata     Json?                   // Face mesh landmarks, dll
+  createdAt    DateTime @default(now())
+
+  hairstyle Hairstyle @relation(fields: [hairstyleId], references: [id])
+
+  @@map("ar_sessions")
+}
